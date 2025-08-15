@@ -1,0 +1,21 @@
+### Login toke
+POST http://127.0.0.1:8000/api/auth/token/login/
+Accept: application/json
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "admin123"
+}
+
+### Menu-item
+POST http://127.0.0.1:8000/api/menu-items
+Content-Type: application/json
+Authorization: Token b1a5b8dcc34603e0de0c414bf42a196c47ea7bc2
+
+{
+    "title": "New Dish",
+    "price": 15.99,
+    "category_id": 1,
+    "featured": false
+}

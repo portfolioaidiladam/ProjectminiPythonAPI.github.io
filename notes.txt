@@ -1,0 +1,202 @@
+# notes.txt
+
+## User Credentials
+
+### Superuser (Admin)
+- Username: admin
+- Password: admin123
+- Access: Full admin panel access
+
+### Managers
+- Username: manager1
+- Password: manager123
+- Access: Can manage delivery crew, update featured items, view all orders
+
+- Username: manager2  
+- Password: manager123
+- Access: Same as manager1
+
+### Delivery Crew
+- Username: delivery1
+- Password: delivery123
+- Access: Can view assigned orders, update order status
+
+- Username: delivery2
+- Password: delivery123
+- Access: Same as delivery1
+
+### Customers
+- Username: customer1
+- Password: customer123
+- Access: Can browse menu, add to cart, place orders
+
+- Username: customer2
+- Password: customer123
+- Access: Same as customer1
+
+---
+
+# Complete Setup Instructions
+
+## 1. Create Project Structure
+
+```bash
+# Create and navigate to project directory
+mkdir LittleLemon
+cd LittleLemon
+
+# Setup pipenv and install dependencies
+pipenv install django djangorestframework djoser djangorestframework-simplejwt
+
+# Activate virtual environment
+pipenv shell
+
+# Create Django project
+django-admin startproject LittleLemon .
+
+# Create API app
+python manage.py startapp LittleLemonAPI
+```
+
+## 2. Create Management Commands Directory
+
+```bash
+# Create directories for management commands
+mkdir -p LittleLemonAPI/management/commands
+touch LittleLemonAPI/management/__init__.py
+touch LittleLemonAPI/management/commands/__init__.py
+```
+
+## 3. Copy All Code Files
+
+Copy all the provided code files to their respective locations:
+- settings.py → LittleLemon/settings.py (update the existing file)
+- models.py → LittleLemonAPI/models.py
+- serializers.py → LittleLemonAPI/serializers.py
+- views.py → LittleLemonAPI/views.py
+- permissions.py → LittleLemonAPI/permissions.py
+- admin.py → LittleLemonAPI/admin.py
+- urls.py → LittleLemonAPI/urls.py
+- setup_groups.py → LittleLemonAPI/management/commands/setup_groups.py
+
+## 4. Run Migrations and Setup
+
+```bash
+# Make migrations
+python manage.py makemigrations
+
+# Apply migrations
+python manage.py migrate
+
+# Create groups and sample data
+python manage.py setup_groups
+
+# Run the development server
+python manage.py runserver
+```
+
+## 5. API Endpoints
+
+### Authentication
+- POST `/api/auth/users/` - Register new user
+- POST `/api/auth/token/login/` - Login (get token)
+- POST `/api/auth/jwt/create/` - Get JWT token
+- GET `/api/auth/users/me/` - Get current user
+
+### Categories
+- GET `/api/categories` - List all categories
+- POST `/api/categories` - Create category (admin only)
+
+### Menu Items
+- GET `/api/menu-items` - List all menu items (supports filtering, ordering, pagination)
+- POST `/api/menu-items` - Create menu item (admin only)
+- GET `/api/menu-items/{id}` - Get single menu item
+- PUT/PATCH `/api/menu-items/{id}` - Update menu item (admin only)
+- DELETE `/api/menu-items/{id}` - Delete menu item (admin only)
+- GET `/api/menu-items/featured` - Get featured items
+- POST `/api/menu-items/featured` - Update featured item (managers only)
+
+### User Groups
+- GET `/api/groups/manager/users` - List managers (admin only)
+- POST `/api/groups/manager/users` - Add user to managers (admin only)
+- DELETE `/api/groups/manager/users` - Remove user from managers (admin only)
+- GET `/api/groups/delivery-crew/users` - List delivery crew (managers only)
+- POST `/api/groups/delivery-crew/users` - Add user to delivery crew (managers only)
+- DELETE `/api/groups/delivery-crew/users` - Remove user from delivery crew (managers only)
+
+### Cart
+- GET `/api/cart/menu-items` - View cart items
+- POST `/api/cart/menu-items` - Add item to cart
+- DELETE `/api/cart/menu-items` - Clear cart
+
+### Orders
+- GET `/api/orders` - List orders (filtered by user role)
+- POST `/api/orders` - Create order from cart
+- GET `/api/orders/{id}` - View specific order
+- PUT/PATCH `/api/orders/{id}` - Update order (managers/delivery crew)
+- DELETE `/api/orders/{id}` - Delete order (managers only)
+
+## 6. Testing the API
+
+### Using Browser (for GET requests)
+1. Visit http://127.0.0.1:8000/api/menu-items
+2. You should see the menu items with pagination
+
+### Using Insomnia/Postman
+
+#### 1. Register a new customer:
+```
+POST http://127.0.0.1:8000/api/auth/users/
+Body: {
+    "username": "testcustomer",
+    "password": "testpass123",
+    "password": "testpass123"
+}
+```
+
+#### 2. Login to get token:
+```
+POST http://127.0.0.1:8000/api/auth/token/login/
+Body: {
+    "username": "testcustomer",
+    "password": "testpass123"
+}
+```
+
+#### 3. Add item to cart (with token):
+```
+POST http://127.0.0.1:8000/api/cart/menu-items
+Headers: {
+    "Authorization": "Token YOUR_TOKEN_HERE"
+}
+Body: {
+    "menuitem": 1,
+    "quantity": 2
+}
+```
+
+#### 4. Place order:
+```
+POST http://127.0.0.1:8000/api/orders
+Headers: {
+    "Authorization": "Token YOUR_TOKEN_HERE"
+}
+```
+
+## 7. Query Parameters for Menu Items
+
+- Pagination: `?page=2`
+- Filtering by category: `?category=1`
+- Filtering by featured: `?featured=true`
+- Ordering by price: `?ordering=price` (ascending) or `?ordering=-price` (descending)
+- Search by title: `?search=pasta`
+
+Example: `http://127.0.0.1:8000/api/menu-items?category=1&ordering=price&page=1`
+
+## 8. Important Notes
+
+- The db.sqlite3 file will be created automatically after running migrations
+- Make sure to include db.sqlite3 when submitting the project
+- All 21 functionality requirements are implemented
+- Token authentication is required for most endpoints
+- Different user roles have different permissions as specified
